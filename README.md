@@ -7,9 +7,9 @@
 
 | No | Nama | NRP | Peran |
 |---|---|---|---|
-| 1 | Jordi | 5024241029 | [mis. Perangkat lunak / kontrol] |
-| 2 | Danendra Nusi Putra Rahanda | 5024241052 | [mis. Rangkaian elektronik] |
-| 3 | Muhammad Syaiful kalam | 5024241093 | [mis. Mekanik dan pengujian] |
+| 1 | Jordi | 5024241029 | Desain dan Logika Coder |
+| 2 | Danendra Nusi Putra Rahanda | 5024241052 | Merangkai dan Soldering |
+| 3 | Muhammad Syaiful kalam | 5024241093 | Desain Schematic |
 
 ## Daftar Isi
 
