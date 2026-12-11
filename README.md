@@ -3,7 +3,9 @@
 ## 1. Judul dan Identitas Kelompok
 
 **Judul Proyek:** Self-Balancing Robot Beroda Dua Berbasis ESP32-S3 dengan Kontrol PID dan Complementary Filter
+
 **Kelompok:** 22
+
 **Mata Kuliah:** Sistem Tertanam
 
 | No | Nama | NRP |
@@ -29,9 +31,9 @@ Robot beroda dua berperilaku seperti **pendulum terbalik** (*inverted pendulum*)
 
 | Parameter | Target |
 |---|---|
-| Waktu seimbang di tempat | ≥ [20] detik |
-| Jarak tempuh maju tanpa jatuh | ≥ [...] meter |
-| Kecepatan berjalan maju | ≈ [...] m/s |
+| Waktu seimbang di tempat | ≥ 15 detik |
+| Jarak tempuh maju tanpa jatuh | ≈ 10 meter |
+| Kecepatan berjalan maju | ≈ 5-10 m/s |
 
 ---
 
