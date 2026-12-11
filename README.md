@@ -41,18 +41,18 @@ Robot beroda dua berperilaku seperti **pendulum terbalik** (*inverted pendulum*)
 
 | No | Komponen | Spesifikasi | Jumlah | Harga Satuan | Subtotal |
 |---|---|---|---|---|---|
-| 1 | Mikrokontroler | ESP32-S3 DevKitC-1 (modul WROOM-1) [varian: ...] | 1 | Rp[...] | Rp[...] |
-| 2 | Sensor IMU | Modul GY-521 (MPU-6050, akselerometer + giroskop, I2C, 3V3) | 1 | Rp[...] | Rp[...] |
-| 3 | Motor driver | L298N dual H-bridge (jumper ENA/ENB dilepas) | 1 | Rp[...] | Rp[...] |
-| 4 | Motor DC | TT gearbox motor + roda (kiri dan kanan) | 2 | Rp[...] | Rp[...] |
-| 5 | Baterai | 3S 18650 (± 11,1 V) + *holder* | 3 | Rp[...] | Rp[...] |
-| 6 | Regulator | Step-down LM2596 (diset 5,00 V) | 1 | Rp[...] | Rp[...] |
-| 7 | Saklar | KCD1 | 1 | Rp[...] | Rp[...] |
-| 8 | Material sasis | 3D Print | 1 set | Rp[...] | Rp[...] |
-| 9 | PCB | PCB lubang 9 x 13cm | 1 | Rp[...] | Rp[...] |
-| 10 | Kabel | Kabel jumper dan kabel daya AWG Single wire | 1 set | Rp[...] | Rp[...] |
-| 11 | Baut dan mur | [M3 x 3 mm] | 1 set | Rp[...] | Rp[...] |
-| | | | | **Total** | **Rp[...]** |
+| 1 | Mikrokontroler | ESP32-S3 | 1 | Rp140.000 | Rp140.000 |
+| 2 | Sensor IMU | Modul GY-521 (MPU-6050, akselerometer + giroskop, I2C, 3V3) | 1 | Rp35.000 | Rp35.000 |
+| 3 | Motor driver | L298N dual H-bridge (jumper ENA/ENB dilepas) | 1 | Rp20.000 | Rp20.000 |
+| 4 | Motor DC | TT gearbox motor + roda (kiri dan kanan) | 2 | Rp25.000 | Rp50.000 |
+| 5 | Baterai | 3S 18650 (± 11,1 V) + *holder* | 3 | Rp15.000 | Rp45.000 |
+| 6 | Regulator | Step-down LM2596 (diset 5,00 V) | 1 | Rp10.000 | Rp10.000 |
+| 7 | Saklar | KCD1 | 1 | Rp7.500 | Rp7.500 |
+| 8 | Material sasis | 3D Print | 1 set | Rp18.000 | Rp18.000 |
+| 9 | PCB | PCB lubang 9 x 13 cm | 1 | Rp15.000 | Rp15.000 |
+| 10 | Kabel | Kabel jumper dan kabel daya AWG single wire | 1 set | Rp20.000 | Rp20.000 |
+| 11 | Baut dan mur | M3 x 3 mm | 1 set | Rp15.000 | Rp15.000 |
+| | | | | **Total** | **Rp375.500** |
 
 ---
 
