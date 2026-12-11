@@ -245,7 +245,6 @@ TODO: jelaskan cara robot dibuat berjalan maju pada lintasan (misalnya `sp` dige
 | 5 | Performa turun atau robot *reset* saat baterai melemah | Tegangan baterai turun / *brownout* | Baterai diisi penuh sebelum uji, *brownout* dicatat di `events.txt`, dan `maxPwm` dibatasi |
 | 6 | Goyangan kecil walau sudah dituning | *Backlash* pada gearbox TT | Diterima sebagai batas perangkat keras |
 | 7 | Robot perlahan bergeser | Tidak ada *encoder* (tidak ada kontrol posisi/kecepatan) | Diterima; solusi lanjutan: menambah *encoder* dan kontrol kecepatan |
-| 8 | [Kendala lain] | [...] | [...] |
 
 ### Evaluasi
 TODO: bahas apa yang berjalan baik, apa yang belum sesuai target (bandingkan dengan bagian 2.3), dan rencana perbaikan.
@@ -308,25 +307,9 @@ Kalibrasi tersimpan di memori dan tidak hilang saat daya mati.
 
 Perintah manual: `kp 22`, `kd 0.8`, `ki 40`, `sp -1.5`, `max 200`, `dbl 55`, `dbr 50`, `show`, `reset`, `best`, `apply`, `auto`.
 
-## Lampiran C. Struktur Repository
-
-```
-FP-Embed-SelfBalancingRobot-Kelompok[Nomor]/
-├── src/
-│   ├── main.cpp          # Program utama (kontrol, filter, web, kalibrasi)
-│   ├── math3d.h          # Perhitungan orientasi / sumbu IMU
-│   ├── tuner.h           # Auto-tuner
-│   └── web_page.h        # Halaman web kontrol
-├── test/                 # Kode kalibrasi dan pengujian terpisah (offset IMU, tes PWM motor)
-├── assets/               # Skematik, blok diagram, foto robot, grafik Serial Plotter
-├── platformio.ini
-└── README.md
-```
-
-## Lampiran D. Referensi
+## Lampiran C. Referensi
 
 1. InvenSense, *MPU-6000 and MPU-6050 Product Specification and Register Map*.
 2. Espressif Systems, *ESP32-S3 Technical Reference Manual* dan dokumentasi Arduino-ESP32, https://docs.espressif.com/
 3. K. Ogata, *Modern Control Engineering*, Pearson.
 4. PlatformIO Documentation, https://docs.platformio.org/
-5. [Referensi *self-balancing robot* / *complementary filter* yang dipakai]
