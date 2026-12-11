@@ -1,6 +1,6 @@
 # Pengujian — Self-Balancing Robot Kelompok 22
 
-> **Disclaimer:** Pada pengerjaan proyek, kelompok kami **tidak melakukan pengujian parameter PWM motor maupun IMU offset**, sehingga folder `test` sebelumnya hanya berisi README kosong. Isi folder ini (README, `test_pwm_motor/`, dan `test_imu_offset/`) disusun **setelah pengerjaan sebagai referensi pengujian yang seharusnya dilakukan**, bukan sebagai bukti bahwa pengujian tersebut sudah dijalankan. Kolom **Hasil** dan **Status** pada tabel uji hardware sengaja dikosongkan karena belum ada data pengukuran. Sebagai catatan, tidak ada hasil uji pada folder ini yang dapat dijadikan data eksperimen proyek; data eksperimen yang ada hanya yang tercantum pada bagian 6 README utama.
+**Disclaimer:** Pada pengerjaan proyek, kelompok kami **tidak melakukan pengujian parameter PWM motor maupun IMU offset**, sehingga folder `test` sebelumnya hanya berisi README kosong. Isi folder ini (README, `test_pwm_motor/`, dan `test_imu_offset/`) disusun **setelah pengerjaan sebagai referensi pengujian yang seharusnya dilakukan**, bukan sebagai bukti bahwa pengujian tersebut sudah dijalankan. Kolom **Hasil** dan **Status** pada tabel uji hardware sengaja dikosongkan karena belum ada data pengukuran. Sebagai catatan, tidak ada hasil uji pada folder ini yang dapat dijadikan data eksperimen proyek; data eksperimen yang ada hanya yang tercantum pada bagian 6 README utama.
 
 Folder ini berisi dua parameter uji untuk `src/main.cpp`:
 
