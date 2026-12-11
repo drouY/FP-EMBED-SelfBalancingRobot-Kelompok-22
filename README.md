@@ -250,7 +250,7 @@ TODO: ringkas pencapaian terhadap target performa. Contoh poin yang bisa diisi d
 - Keterbatasan: [tanpa *encoder*, *backlash*, dst.].
 
 ### 8.2 Video Demonstrasi
-[Tonton video demo robot berjalan saat uji coba](assets/demo_robot.mp4)
+[Klik untuk melihat demonstraasi robot](https://drive.google.com/file/d/1rcnjQZ57ve4WYzL5ugcE16TPIUAmjxVH/view?usp=drive_link)
 
 ---
 
