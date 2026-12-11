@@ -90,9 +90,9 @@ TODO: jelaskan alurnya. IMU mengukur kemiringan, ESP32-S3 menghitung sudut (filt
 | MPU-6050 SDA | GPIO 9 | I2C (400 kHz) |
 | MPU-6050 SCL | GPIO 8 | I2C |
 | MPU-6050 VCC / GND | 3V3 / GND | Alamat I2C `0x68` |
-| L298N ENA | GPIO 4 | PWM motor kiri (jumper ENA dilepas) |
+| L298N ENA | GPIO 4 | PWM motor kiri |
 | L298N IN1 / IN2 | GPIO 5 / GPIO 6 | Arah motor kiri |
-| L298N ENB | GPIO 7 | PWM motor kanan (jumper ENB dilepas) |
+| L298N ENB | GPIO 7 | PWM motor kanan |
 | L298N IN3 / IN4 | GPIO 15 / GPIO 16 | Arah motor kanan |
 | GND | GND | Seluruh GND (baterai, L298N, LM2596, ESP32) disatukan |
 
