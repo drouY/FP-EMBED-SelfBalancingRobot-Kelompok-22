@@ -201,13 +201,11 @@ Berdasarkan hasil tuning, angka atau value ini yang menurut kami cocok dengan bo
 
 ![Sudut raw vs filtered](assets/plot_raw_vs_filtered.png)
 
-TODO: jelaskan bahwa kurva *raw* berisik oleh getaran motor sedangkan kurva *filtered* lebih halus dan tidak mengalami *drift* seperti giroskop murni.
-
 **b. Respons osilasi sudut saat menjaga keseimbangan**
 
 ![Respons sudut saat seimbang](assets/plot_respons_seimbang.png)
 
-TODO: jelaskan amplitudo osilasi di sekitar setpoint, frekuensi ayunan, dan respons terhadap dorongan.
+Disclaimer untuk kedua grafik ini diambil menggunakan hasil dari print lastrun.csv karena kami tidak sempat melakukan pengecekan menggunakan serial plotter, sehingga grafik ditampilkan menggunakan hasil otomatis bersumber dari lastrun.csv yang dibuat di excel
 
 **c. Perbandingan sebelum dan sesudah tuning**
 
