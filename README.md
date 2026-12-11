@@ -100,7 +100,7 @@ Sensor MPU-6050 mendapat suplai 3,3 V dari ESP32-S3 dan mengirimkan data gerak m
 
 ### 4.5 Desain Mekanik
 
-![Foto robot](assets/foto_robot.jpg)
+![Foto robot](assets/foto_robot.jpeg)
 
 Sasis robot dicetak dengan 3D print dan terdiri atas tiga tingkat yang dijepit oleh dua panel samping. Tingkat atas berisi baterai dan saklar, sedangkan modul step-down LM2596 dipasang menggantung di bawah tingkat ini. Tingkat tengah berisi ESP32-S3 dan sensor IMU MPU-6050. Tingkat bawah berisi driver L298N, dengan motor dan roda di sisi kiri dan kanannya.
 
