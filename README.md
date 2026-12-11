@@ -203,100 +203,45 @@ Berdasarkan hasil tuning, angka atau value ini yang menurut kami cocok dengan bo
 
 Disclaimer untuk kedua grafik ini diambil menggunakan hasil dari print lastrun.csv karena kami tidak sempat melakukan pengecekan menggunakan serial plotter, sehingga grafik ditampilkan menggunakan hasil otomatis bersumber dari lastrun.csv yang dibuat di excel
 
-### 6.2 Tabel Pengujian Performa di Lintasan
+### 6.2 Tabel Pengujian Performa
 
-Panjang lintasan: [...] m. Jarak diukur dengan [meteran] dan waktu dengan [*stopwatch*], karena robot tidak memakai *encoder*.
+Pengujian pada tahap ini bertujuan untuk melihat hasil uji pada kemampuan dasar robot, yaitu apakah robot sudah mampu berdiri dan bergerak dengan stabil.
 
-| Percobaan | Jarak Tempuh (m) | Waktu Tempuh (s) | Kecepatan (m/s) | Status |
-|---|---|---|---|---|
-| 1 | [...] | [...] | [...] | [Berhasil / Jatuh] |
-| 2 | [...] | [...] | [...] | [Berhasil / Jatuh] |
-| 3 | [...] | [...] | [...] | [Berhasil / Jatuh] |
-| ... | | | | |
-| n | [...] | [...] | [...] | [Berhasil / Jatuh] |
+| Percobaan | Skenario | Hasil | Status |
+|---|---|---|---|
+| 1 | Menyeimbangkan diri di tempat | Robot berdiri selama kurang lebih 10-15 detik dengan simpangan sudut sekitar ±2,5° dan sempat pulih dari gangguan kecil, lalu jatuh | Berdiri |
+| 2 | Berjalan maju dengan `sp` digeser | Robot sempat bergerak maju | Belum stabil |
 
-Ringkasan: dari [n] percobaan, [...] berhasil ([...] %), jarak rata-rata [...] m, dan kecepatan rata-rata [...] m/s.
-
-TODO: jelaskan cara robot dibuat berjalan maju pada lintasan (misalnya `sp` digeser sedikit ke depan sehingga robot condong dan maju) dan nilai yang dipakai.
+robot sudah mampu berdiri dan sempat bergerak maju, tetapi belum dapat menjaga keseimbangan dan bergerak secara stabil dan konsisten dalam waktu lama. Asumsi kami untu kendala utamanya satt sedang melakukan pengujian adalah komponen yang rusak atau korsleting serta kesalahan pemasangan, sehingga waktu penyetelan parameter kendali menjadi terbatas.
 
 ---
 
 ## 7. Analisis Kendala dan Evaluasi
 
-> Tabel berikut berisi contoh kendala yang umum pada robot jenis ini dan sesuai dengan fitur di kode. Ubah sesuai kendala yang benar-benar kalian alami, lengkap dengan data atau pengamatan.
-
 | No | Kendala | Penyebab | Solusi yang Diterapkan |
 |---|---|---|---|
 | 1 | Motor tidak bergerak pada PWM kecil | *Deadzone* motor TT pada L298N | Kalibrasi *deadband* tiap motor (`dbl`, `dbr`) dan menambahkannya pada keluaran PID |
 | 2 | Sudut berisik / robot bergetar | Getaran motor dan mekanik terbaca IMU | IMU dipasang kaku, DLPF 42 Hz, *complementary filter*, dan penurunan `Kd` saat bergetar cepat |
-| 3 | Robot terus menyetir ke satu arah | Titik berat tidak simetris sehingga `sp` tidak 0° | Kalibrasi `zero` dan penyetelan `sp` |
-| 4 | Robot cepat jatuh / tidak sempat dikoreksi | Pusat massa terlalu rendah dan kemiringan terlalu cepat | Baterai dipindah ke tingkat atas (pusat massa lebih tinggi sehingga jatuh lebih lambat) |
-| 5 | Performa turun atau robot *reset* saat baterai melemah | Tegangan baterai turun / *brownout* | Baterai diisi penuh sebelum uji, *brownout* dicatat di `events.txt`, dan `maxPwm` dibatasi |
-| 6 | Goyangan kecil walau sudah dituning | *Backlash* pada gearbox TT | Diterima sebagai batas perangkat keras |
-| 7 | Robot perlahan bergeser | Tidak ada *encoder* (tidak ada kontrol posisi/kecepatan) | Diterima; solusi lanjutan: menambah *encoder* dan kontrol kecepatan |
+| 3 | Robot cepat jatuh / tidak sempat dikoreksi | Pusat massa terlalu rendah dan kemiringan terlalu cepat | Baterai dipindah ke tingkat atas (pusat massa lebih tinggi sehingga jatuh lebih lambat) |
+| 4 | Performa turun atau robot *reset* saat baterai melemah | Tegangan baterai turun / *brownout* | Baterai diisi penuh sebelum uji, *brownout* dicatat di `events.txt`, dan `maxPwm` dibatasi |
+| 5 | Goyangan kecil walau sudah dituning | *Backlash* pada gearbox TT | Diterima sebagai batas perangkat keras |
 
 ### Evaluasi
-TODO: bahas apa yang berjalan baik, apa yang belum sesuai target (bandingkan dengan bagian 2.3), dan rencana perbaikan.
+Secara keseluruhan, robot berhasil menyeimbangkan diri dan sempat dapat berjalan, sehingga estimasi sudut dengan complementary filter dan pengendalian motor terbukti berfungsi. Namun, hasilnya belum sepenuhnya sesuai target. Robot belum bisa menjaga keseimbangan secara konsisten dalam waktu lama, dan kemampuan berjalannya masih belum stabil. Selama proses pembuatan, waktu banyak tersita oleh troubleshooting karena beberapa komponen rusak atau mengalami korsleting sehingga harus diganti berulang kali. Sebagian masalah ini disebabkan oleh human error, yaitu rangkaian tidak diuji terlebih dahulu di papan percobaan dan langsung dipasang pada badan robot, baru kemudian diuji. Akibatnya, kesalahan pada kabel atau komponen baru ketahuan setelah semuanya terpasang, dan waktu untuk menyetel parameter kendali menjadi terbatas. Untuk perbaikan ke depan, rangkaian akan diuji lebih dulu per bagian (sensor, driver, dan motor) sebelum dipasang ke robot, sambungan kabel jumper akan diganti dengan sambungan solder dan jalur daya diberi isolasi agar tidak mudah korslet, lalu parameter pengendali dan nilai τ akan disetel ulang secara bertahap agar robot lebih stabil dan dapat berjalan dengan lebih baik.
 
 ---
 
 ## 8. Kesimpulan dan Video Demonstrasi
 
 ### 8.1 Kesimpulan
-TODO: ringkas pencapaian terhadap target performa. Contoh poin yang bisa diisi data kalian:
-- *Complementary filter* ([τ = 0,5 s]) berhasil meredam *noise* sudut akselerometer tanpa *drift* giroskop.
-- Kontrol PID dengan parameter akhir `Kp = [...]`, `Ki = [...]`, `Kd = [...]` membuat robot seimbang selama [...] detik.
-- Robot menempuh lintasan [...] m dalam [...] detik dengan tingkat keberhasilan [...] %.
-- Keterbatasan: [tanpa *encoder*, *backlash*, dst.].
+Kesimpulan yang dapat kami ambil dari apa yang telah kami rangkai, robot yang dirancang sudah menjawab tujuan proyek, karena robot mampu menyeimbangkan diri dan sempat dapat berjalan dengan memanfaatkan ESP32-S3, sensor MPU-6050, complementary filter, dan kontrol PID. Walaupun memang kestabilan dan kemampuan berjalannya belum optimal dan belum seluruhnya sesuai target. Proses pembuatan banyak terhambat oleh komponen yang rusak atau korsleting serta kesalahan pemasangan akibat rangkaian tidak diuji lebih dulu sebelum dipasang ke robot, sehingga troubleshooting dan penggantian komponen berulang kali menyita waktu penyetelan. Dengan pengujian rangkaian per bagian dan penyetelan ulang parameter kendali, robot diharapkan dapat bekerja lebih stabil kedepannya.
 
 ### 8.2 Video Demonstrasi
 [Klik untuk melihat demonstraasi robot](https://drive.google.com/file/d/1rcnjQZ57ve4WYzL5ugcE16TPIUAmjxVH/view?usp=drive_link)
 
 ---
 
-## Lampiran A. Cara Menjalankan
-
-**Prasyarat:** VSCode dengan PlatformIO, board ESP32-S3 (kabel USB ke port **UART**).
-
-`platformio.ini`:
-```ini
-[env:esp32s3]
-platform = espressif32
-board = esp32-s3-devkitc-1
-framework = arduino
-monitor_speed = 115200
-monitor_filters = send_on_enter
-monitor_echo = yes
-board_build.filesystem = littlefs
-; Untuk port "USB", aktifkan:
-; build_flags = -DARDUINO_USB_MODE=1 -DARDUINO_USB_CDC_ON_BOOT=1
-```
-
-```bash
-pio run -t upload
-pio device monitor
-```
-
-**Kontrol lewat WiFi:** sambungkan ke WiFi `BalanceBot` (password `balance123`), lalu buka http://192.168.4.1. Perintah yang sama dapat diketik di Serial Monitor, dan `stop` selalu berfungsi. Untuk memakai *hotspot* HP (2,4 GHz), isi `HOTSPOT_SSID` dan `HOTSPOT_PASS` di `src/main.cpp`, lalu ketik `ip` di Serial Monitor untuk mengetahui alamatnya.
-
-## Lampiran B. Prosedur Kalibrasi
-
-Kalibrasi tersimpan di memori dan tidak hilang saat daya mati.
-
-| # | Langkah | Perintah | Berhasil jika |
-|---|---|---|---|
-| 1 | Letakkan robot diam, jangan disentuh | `gyro` | `OK gyro bias`, *noise* < 1,0 |
-| 2 | Tahan robot tegak | `up` | Tertangkap |
-| 3 | Miringkan ±30° ke sisi yang disebut "depan", tahan | `fwd` | `OK axes found` |
-| 4 | Roda di udara, tiap roda harus berputar maju | `ml`, `mr` (`invl`, `invr` bila terbalik) | Kedua roda maju |
-| 5 | Tahan robot di posisi terasa tanpa bobot | `zero` | `OK balance point` |
-| 6 | Roda di lantai, robot ditahan ringan; kirim `moved` saat roda mulai berputar | `dbl`, `dbr` | *Deadband* tersimpan |
-| 7 | Roda di udara, miringkan robot | `lift` | Roda mengikuti kemiringan |
-| 8 | Di lantai, tegakkan robot lalu lepas pelan | `run` | Robot seimbang |
-
-Perintah manual: `kp 22`, `kd 0.8`, `ki 40`, `sp -1.5`, `max 200`, `dbl 55`, `dbr 50`, `show`, `reset`, `best`, `apply`, `auto`.
-
-## Lampiran C. Referensi
+## Referensi
 
 1. InvenSense, *MPU-6000 and MPU-6050 Product Specification and Register Map*.
 2. Espressif Systems, *ESP32-S3 Technical Reference Manual* dan dokumentasi Arduino-ESP32, https://docs.espressif.com/
