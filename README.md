@@ -19,7 +19,7 @@
 ## 2. Latar Belakang dan Tujuan
 
 ### 2.1 Latar Belakang
-Robot beroda dua berperilaku seperti **pendulum terbalik** (*inverted pendulum*): sistemnya tidak stabil secara alami, sehingga sedikit kemiringan saja membuat badan robot terus jatuh ke arah miringnya. Agar tetap tegak, robot harus mengukur sudut kemiringannya secara terus-menerus, lalu menggerakkan roda ke arah jatuhnya badan sehingga titik tumpu kembali berada di bawah pusat massa. Proses ini harus dilakukan cepat dan berulang (pada proyek ini 200 kali per detik), sehingga membutuhkan pembacaan sensor yang bersih dari *noise* dan kontroler umpan balik yang tepat.
+Robot beroda dua berperilaku seperti **pendulum terbalik** (*inverted pendulum*) yang memiliki arti sistemnya tidak stabil secara alami, sehingga sedikit kemiringan saja membuat badan robot terus jatuh ke arah miringnya. Supaya tetap tegak, robot harus mengukur sudut kemiringannya secara berulang kali, lalu menggerakkan roda ke arah jatuhnya badan sehingga titik tumpu kembali berada di bawah pusat massa. Proses ini harus dilakukan cepat dan berulang, sehingga membutuhkan pembacaan sensor yang bersih dari *noise* dan kontroler umpan balik yang tepat.
 
 ### 2.2 Tujuan
 - Merancang robot beroda dua yang dapat menyeimbangkan dirinya tanpa jatuh.
@@ -41,16 +41,17 @@ Robot beroda dua berperilaku seperti **pendulum terbalik** (*inverted pendulum*)
 
 | No | Komponen | Spesifikasi | Jumlah | Harga Satuan | Subtotal |
 |---|---|---|---|---|---|
-| 1 | Mikrokontroler | ESP32-S3 DevKitC-1 [varian: ...] | 1 | Rp[...] | Rp[...] |
-| 2 | Sensor IMU | MPU-6050 (akselerometer + giroskop, I2C) | 1 | Rp[...] | Rp[...] |
-| 3 | Motor driver | L298N | 1 | Rp[...] | Rp[...] |
-| 4 | Motor DC | TT gearbox motor + roda | 2 | Rp[...] | Rp[...] |
+| 1 | Mikrokontroler | ESP32-S3 DevKitC-1 (modul WROOM-1) [varian: ...] | 1 | Rp[...] | Rp[...] |
+| 2 | Sensor IMU | Modul GY-521 (MPU-6050, akselerometer + giroskop, I2C, 3V3) | 1 | Rp[...] | Rp[...] |
+| 3 | Motor driver | L298N dual H-bridge (jumper ENA/ENB dilepas) | 1 | Rp[...] | Rp[...] |
+| 4 | Motor DC | TT gearbox motor + roda (kiri dan kanan) | 2 | Rp[...] | Rp[...] |
 | 5 | Baterai | 3S 18650 (± 11,1 V) + *holder* | 3 | Rp[...] | Rp[...] |
-| 6 | BMS dan *fuse* | BMS 3S [dan *fuse* [...] A] | 1 | Rp[...] | Rp[...] |
-| 7 | Regulator | Step-down LM2596 (diset 5,00 V) | 1 | Rp[...] | Rp[...] |
-| 8 | Saklar | KCD1 | 1 | Rp[...] | Rp[...] |
-| 9 | Material sasis | [Akrilik / PCB / lainnya], [... tingkat] | 1 set | Rp[...] | Rp[...] |
-| 10 | Kabel, baut, *standoff*, dll. | - | - | Rp[...] | Rp[...] |
+| 6 | Regulator | Step-down LM2596 (diset 5,00 V) | 1 | Rp[...] | Rp[...] |
+| 7 | Saklar | KCD1 | 1 | Rp[...] | Rp[...] |
+| 8 | Material sasis | 3D Print | 1 set | Rp[...] | Rp[...] |
+| 9 | PCB | PCB lubang 9 x 13cm | 1 | Rp[...] | Rp[...] |
+| 10 | Kabel | Kabel jumper dan kabel daya AWG Single wire | 1 set | Rp[...] | Rp[...] |
+| 11 | Baut dan mur | [M3 x 3 mm] | 1 set | Rp[...] | Rp[...] |
 | | | | | **Total** | **Rp[...]** |
 
 ---
@@ -101,7 +102,11 @@ Sensor MPU-6050 mendapat suplai 3,3 V dari ESP32-S3 dan mengirimkan data gerak m
 
 ![Foto robot](assets/foto_robot.jpg)
 
-TODO: jelaskan susunan tingkat sasis, posisi baterai (massa di tingkat atas membuat robot jatuh lebih lambat sehingga lebih mudah diseimbangkan), posisi IMU, dan ukuran roda.
+Sasis robot dicetak dengan 3D print dan terdiri atas tiga tingkat yang dijepit oleh dua panel samping. Tingkat atas berisi baterai dan saklar, sedangkan modul step-down LM2596 dipasang menggantung di bawah tingkat ini. Tingkat tengah berisi ESP32-S3 dan sensor IMU MPU-6050. Tingkat bawah berisi driver L298N, dengan motor dan roda di sisi kiri dan kanannya.
+
+Baterai diletakkan paling atas karena komponen ini paling berat. Massa yang tinggi membuat robot jatuh lebih lambat, sehingga pengendali punya lebih banyak waktu untuk mengoreksi dan robot lebih mudah diseimbangkan.
+
+IMU dipasang di tingkat tengah, dekat bagian tengah robot, agar sudut kemiringan terbaca dengan baik. Roda berdiameter [66 mm] sehingga cukup besar untuk menjaga kontak yang stabil dengan lantai.
 
 ---
 
@@ -182,15 +187,6 @@ Setelah setiap percobaan, program mencetak ringkasan (durasi, *error* rata-rata,
 
 Berdasarkan hasil tuning, angka atau value ini yang menurut kami cocok dengan bobot robot dan paling mulus transisi dari kick start motor hingga saat menyeimbangkan robotnya.
 
-### 5.3 Pencatatan Data
-
-| Data | Lokasi | Keterangan |
-|---|---|---|
-| Pengaturan dan kalibrasi | Memori `Preferences` | Tetap tersimpan saat daya mati |
-| `history.csv` | LittleFS | Satu baris per percobaan (parameter dan hasil) |
-| `lastrun.csv` | LittleFS | Sudut, laju sudut, dan keluaran 20 detik terakhir |
-| *Report* lengkap | Halaman web `/report` atau perintah serial `report` | Kalibrasi, riwayat, dan kejadian *reset* |
-
 ---
 
 ## 6. Hasil Pengujian dan Data Eksperimen
@@ -206,13 +202,6 @@ Berdasarkan hasil tuning, angka atau value ini yang menurut kami cocok dengan bo
 ![Respons sudut saat seimbang](assets/plot_respons_seimbang.png)
 
 Disclaimer untuk kedua grafik ini diambil menggunakan hasil dari print lastrun.csv karena kami tidak sempat melakukan pengecekan menggunakan serial plotter, sehingga grafik ditampilkan menggunakan hasil otomatis bersumber dari lastrun.csv yang dibuat di excel
-
-**c. Perbandingan sebelum dan sesudah tuning**
-
-| Kondisi | Kp | Ki | Kd | Grafik |
-|---|---|---|---|---|
-| Sebelum tuning | [...] | [...] | [...] | `assets/sebelum_tuning.png` |
-| Sesudah tuning | [...] | [...] | [...] | `assets/sesudah_tuning.png` |
 
 ### 6.2 Tabel Pengujian Performa di Lintasan
 
