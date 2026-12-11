@@ -1,346 +1,346 @@
 # FP-Embed-SelfBalancingRobot-Kelompok-22
 
-**Praktikum:** Sistem Tertanam
-**Tanggal:** 11 December 2026
+## 1. Judul dan Identitas Kelompok
 
-## Anggota Kelompok
+**Judul Proyek:** Self-Balancing Robot Beroda Dua Berbasis ESP32-S3 dengan Kontrol PID dan Complementary Filter
+**Kelompok:** 22
+**Mata Kuliah:** Sistem Tertanam
 
-| No | Nama | NRP | Peran |
-|---|---|---|---|
-| 1 | Jordi | 5024241029 | Desain dan Logika Coder |
-| 2 | Danendra Nusi Putra Rahanda | 5024241052 | Merangkai dan Soldering |
-| 3 | Muhammad Syaiful kalam | 5024241093 | Desain Schematic |
-
-## Daftar Isi
-
-1. [Pendahuluan](#1-pendahuluan)
-2. [Alat dan Bahan](#2-alat-dan-bahan)
-3. [Dasar Teori](#3-dasar-teori)
-4. [Perancangan Sistem](#4-perancangan-sistem)
-5. [Perancangan Perangkat Lunak](#5-perancangan-perangkat-lunak)
-6. [Kalibrasi dan Pengujian Komponen](#6-kalibrasi-dan-pengujian-komponen)
-7. [Tuning PID](#7-tuning-pid)
-8. [Hasil dan Analisis](#8-hasil-dan-analisis)
-9. [Kesimpulan dan Saran](#9-kesimpulan-dan-saran)
-10. [Cara Menjalankan](#10-cara-menjalankan)
-11. [Struktur Repository](#11-struktur-repository)
-12. [Dokumentasi dan Referensi](#12-dokumentasi-dan-referensi)
+| No | Nama | NRP |
+|---|---|---|
+| 1 | Jordi | 5024241029 |
+| 2 | Danendra Nusi Putra Rahanda | 5024241052 |
+| 3 | Muhammad Syaiful Kalam | 5024241093 |
 
 ---
 
-## 1. Pendahuluan
+## 2. Latar Belakang dan Tujuan
 
-### 1.1 Latar Belakang
-TODO: jelaskan secara singkat apa itu *self-balancing robot* dan mengapa proyek ini relevan dengan mata kuliah (sistem embedded, sensor, dan kontrol).
+### 2.1 Latar Belakang
+Robot beroda dua berperilaku seperti **pendulum terbalik** (*inverted pendulum*): sistemnya tidak stabil secara alami, sehingga sedikit kemiringan saja membuat badan robot terus jatuh ke arah miringnya. Agar tetap tegak, robot harus mengukur sudut kemiringannya secara terus-menerus, lalu menggerakkan roda ke arah jatuhnya badan sehingga titik tumpu kembali berada di bawah pusat massa. Proses ini harus dilakukan cepat dan berulang (pada proyek ini 200 kali per detik), sehingga membutuhkan pembacaan sensor yang bersih dari *noise* dan kontroler umpan balik yang tepat.
 
-### 1.2 Tujuan
-- Merancang robot beroda dua yang mampu menyeimbangkan dirinya secara mandiri.
-- Menerapkan pembacaan IMU, *filtering*, dan kontrol PID pada ESP32-S3.
-- [Tambahkan tujuan lain, mis. menerapkan FreeRTOS atau *timer interrupt*.]
+### 2.2 Tujuan
+- Merancang robot beroda dua yang dapat menyeimbangkan dirinya tanpa jatuh.
+- Menerapkan penggabungan data IMU (*complementary filter*) untuk meredam *noise* dan *drift*.
+- Menerapkan kontrol PID dan melakukan *tuning* parameter.
+- Menguji robot berjalan maju pada lintasan tanpa jatuh.
 
-### 1.3 Ruang Lingkup dan Batasan
-TODO: mis. robot hanya diuji pada permukaan datar, tanpa kendali jarak jauh, dan sebagainya.
+### 2.3 Target Performa
 
----
-
-## 2. Alat dan Bahan
-
-| No | Komponen | Jumlah | Keterangan |
-|---|---|---|---|
-| 1 | ESP32-S3 DevKit | 1 | [Varian, mis. N16R8] |
-| 2 | IMU MPU6500 | 1 | Komunikasi I2C |
-| 3 | Driver motor [L298N / TB6612FNG] | 1 | [Sesuaikan] |
-| 4 | Motor DC + roda | 2 | [Tipe, mis. JGA25-370] |
-| 5 | Baterai [Li-ion / LiPo] | 1 | [Tegangan dan kapasitas] |
-| 6 | Modul step-down / regulator | 1 | [Jika ada] |
-| 7 | Rangka robot | 1 | [Bahan dan ukuran] |
-| 8 | Kabel jumper, breadboard/PCB | - | |
+| Parameter | Target |
+|---|---|
+| Waktu seimbang di tempat | ≥ [20] detik |
+| Jarak tempuh maju tanpa jatuh | ≥ [...] meter |
+| Kecepatan berjalan maju | ≈ [...] m/s |
 
 ---
 
-## 3. Dasar Teori
+## 3. Spesifikasi Hardware dan Bill of Materials (BOM)
 
-### 3.1 Prinsip Self-Balancing (Pendulum Terbalik)
-Robot beroda dua menyerupai pendulum terbalik yang secara alami tidak stabil. Agar tetap tegak, robot harus menggerakkan roda ke arah miringnya badan sehingga titik tumpu berada di bawah pusat massa. Sudut kemiringan diukur oleh IMU, lalu diolah kontroler untuk menentukan kecepatan dan arah motor.
-
-### 3.2 Estimasi Sudut dengan IMU
-- Akselerometer memberi sudut dari arah gravitasi, tetapi sensitif terhadap *noise* dan getaran.
-- Giroskop memberi laju sudut yang halus, tetapi mengalami *drift* seiring waktu.
-- Keduanya digabungkan dengan [*complementary filter* / *Kalman filter*]:
-
-```
-angle = α × (angle + gyroRate × dt) + (1 − α) × accelAngle
-```
-TODO: sesuaikan dengan filter yang kalian pakai dan nilai parameternya.
-
-### 3.3 Kontrol PID
-Kontroler PID menghitung sinyal kendali dari *error* sudut (`error = setpoint − angle`):
-
-```
-output = Kp × error + Ki × ∫error dt + Kd × d(error)/dt
-```
-
-- **P**: koreksi sebanding dengan besar *error*.
-- **I**: menghilangkan *steady-state error*, dibatasi dengan *anti-windup*.
-- **D**: meredam *overshoot* dan osilasi.
-
-### 3.4 Pengendalian Motor dengan PWM
-Kecepatan motor diatur dengan PWM pada pin *enable* driver, dan arah putar ditentukan pin IN1/IN2. Motor DC memiliki *deadzone*, sehingga PWM di bawah nilai tertentu tidak membuatnya berputar.
+| No | Komponen | Spesifikasi | Jumlah | Harga Satuan | Subtotal |
+|---|---|---|---|---|---|
+| 1 | Mikrokontroler | ESP32-S3 DevKitC-1 [varian: ...] | 1 | Rp[...] | Rp[...] |
+| 2 | Sensor IMU | MPU-6050 (akselerometer + giroskop, I2C) | 1 | Rp[...] | Rp[...] |
+| 3 | Motor driver | L298N | 1 | Rp[...] | Rp[...] |
+| 4 | Motor DC | TT gearbox motor + roda | 2 | Rp[...] | Rp[...] |
+| 5 | Baterai | 3S 18650 (± 11,1 V) + *holder* | 3 | Rp[...] | Rp[...] |
+| 6 | BMS dan *fuse* | BMS 3S [dan *fuse* [...] A] | 1 | Rp[...] | Rp[...] |
+| 7 | Regulator | Step-down LM2596 (diset 5,00 V) | 1 | Rp[...] | Rp[...] |
+| 8 | Saklar | KCD1 | 1 | Rp[...] | Rp[...] |
+| 9 | Material sasis | [Akrilik / PCB / lainnya], [... tingkat] | 1 set | Rp[...] | Rp[...] |
+| 10 | Kabel, baut, *standoff*, dll. | - | - | Rp[...] | Rp[...] |
+| | | | | **Total** | **Rp[...]** |
 
 ---
 
-## 4. Perancangan Sistem
+## 4. Arsitektur Sistem dan Wiring
 
-### 4.1 Blok Diagram
+### 4.1 Blok Diagram Sistem
+
+```mermaid
+flowchart LR
+    BAT["Baterai 3S 18650 + BMS"] --> SW["Saklar KCD1"]
+    SW --> DRV["Driver L298N (daya motor)"]
+    SW --> REG["LM2596 (5 V)"]
+    REG --> ESP["ESP32-S3"]
+    ESP -- "3V3" --> IMU["MPU-6050"]
+    IMU -- "I2C (SDA, SCL)" --> ESP
+    ESP -- "PWM + arah" --> DRV
+    DRV --> ML["Motor kiri"]
+    DRV --> MR["Motor kanan"]
+    ML -. "badan miring" .-> IMU
+    MR -. "badan miring" .-> IMU
+    PHONE["HP / Laptop (WiFi)"] -- "perintah dan data" --> ESP
+```
+
 ![Blok diagram sistem](assets/blok_diagram.png)
 
-TODO: jelaskan alur: IMU → ESP32-S3 (filter + PID) → driver motor → motor → perubahan sudut → kembali ke IMU.
+TODO: jelaskan alurnya. IMU mengukur kemiringan, ESP32-S3 menghitung sudut (filter) lalu keluaran PID, kemudian driver menggerakkan motor sehingga sudut badan berubah dan terbaca lagi oleh IMU (*feedback*). HP/laptop dipakai untuk kalibrasi, *tuning*, dan melihat log lewat WiFi.
 
 ### 4.2 Skematik Rangkaian
+
 ![Skematik rangkaian](assets/skematik.png)
 
-### 4.3 Pemetaan Pin
-
-> Pin di bawah hanya contoh untuk ESP32-S3. Sesuaikan dengan rangkaian kalian dan hindari GPIO 26-37 (flash/PSRAM), 19-20 (USB), 43-44 (UART0), serta *strapping pin* (0, 3, 45, 46).
+### 4.3 Tabel Pinout
 
 | Komponen | Pin ESP32-S3 | Keterangan |
 |---|---|---|
-| MPU6500 SDA | GPIO 8 | I2C |
-| MPU6500 SCL | GPIO 9 | I2C |
-| MPU6500 AD0 | GND | Alamat `0x68` |
-| MPU6500 CS/NCS | 3,3 V | Mode I2C |
-| Motor kiri ENA | GPIO 4 | PWM |
-| Motor kiri IN1 / IN2 | GPIO 5 / 6 | Arah |
-| Motor kanan ENB | GPIO 7 | PWM |
-| Motor kanan IN3 / IN4 | GPIO 15 / 16 | Arah |
-| [Komponen lain] | [GPIO] | [Keterangan] |
+| MPU-6050 SDA | GPIO 9 | I2C (400 kHz) |
+| MPU-6050 SCL | GPIO 8 | I2C |
+| MPU-6050 VCC / GND | 3V3 / GND | Alamat I2C `0x68` |
+| L298N ENA | GPIO 4 | PWM motor kiri (jumper ENA dilepas) |
+| L298N IN1 / IN2 | GPIO 5 / GPIO 6 | Arah motor kiri |
+| L298N ENB | GPIO 7 | PWM motor kanan (jumper ENB dilepas) |
+| L298N IN3 / IN4 | GPIO 15 / GPIO 16 | Arah motor kanan |
+| GND | GND | Seluruh GND (baterai, L298N, LM2596, ESP32) disatukan |
 
-### 4.4 Desain Mekanik
+### 4.4 Power Management (Daya Logika dan Daya Motor)
+
+TODO: sesuaikan dengan rangkaian kalian.
+
+| Jalur | Sumber | Tegangan | Beban |
+|---|---|---|---|
+| Daya motor | Baterai 3S → BMS → saklar KCD1 → terminal +12V L298N | ± 11,1 V (9-12,6 V) | Motor TT melalui L298N |
+| Daya logika ESP32-S3 | Saklar → LM2596 | 5,00 V (diset dengan multimeter *sebelum* dihubungkan) | ESP32-S3 |
+| Daya sensor | Regulator 3V3 ESP32-S3 | 3,3 V | MPU-6050 |
+| Logika L298N | *Jumper* regulator 5 V L298N dibiarkan terpasang | 5 V | Rangkaian logika driver |
+
+![Skema power management](assets/power_management.png)
+
+Catatan keselamatan: baterai 3S 18650 wajib memakai BMS (dan sebaiknya *fuse*), saklar KCD1 dalam posisi OFF saat kabel USB terpasang, dan IMU dipasang kaku pada sasis (baut atau selotip tipis, bukan busa lunak).
+
+### 4.5 Desain Mekanik
+
 ![Foto robot](assets/foto_robot.jpg)
 
-TODO: jelaskan susunan robot (posisi baterai, IMU, dan driver), ketinggian pusat massa, ukuran roda, dan alasan pemilihannya.
+TODO: jelaskan susunan tingkat sasis, posisi baterai (massa di tingkat atas membuat robot jatuh lebih lambat sehingga lebih mudah diseimbangkan), posisi IMU, dan ukuran roda.
 
 ---
 
-## 5. Perancangan Perangkat Lunak
+## 5. Implementasi Metode (Inti Teknis)
 
-### 5.1 Alur Program
-![Flowchart program](assets/flowchart.png)
+Program utama berada di `src/main.cpp`, ditambah `math3d.h` (perhitungan orientasi), `tuner.h` (*auto-tuner*), dan `web_page.h` (halaman kontrol web). Siklus kontrol berjalan sebagai *task* FreeRTOS pada core 1 dengan periode **5 ms (200 Hz)** memakai `vTaskDelayUntil()`, sedangkan *web server* dan perintah serial berjalan di `loop()`. Perintah dikirim ke *task* kontrol lewat *queue*, dan log dilindungi *mutex*.
 
-TODO: jelaskan alur `setup()` dan `loop()` (atau *task* bila memakai FreeRTOS), misalnya:
-1. Inisialisasi I2C, IMU, PWM, dan Serial.
-2. Muat offset hasil kalibrasi.
-3. Tiap siklus [mis. 5 ms]: baca IMU → hitung sudut (filter) → hitung PID → keluarkan PWM ke motor.
-4. Jika sudut melebihi batas aman (mis. ±[45]°), matikan motor.
+### 5.1 Akuisisi Data dan Filtering
 
-### 5.2 Struktur Kode `src/main.cpp`
-
-| Bagian | Fungsi |
-|---|---|
-| `readIMU()` | Membaca data akselerometer dan giroskop |
-| `updateAngle()` | Menghitung sudut dengan filter |
-| `computePID()` | Menghitung keluaran PID |
-| `driveMotors()` | Mengatur arah dan PWM kedua motor |
-| `setup()` / `loop()` | Inisialisasi dan siklus kontrol utama |
-
-TODO: sesuaikan dengan fungsi yang benar-benar ada di kode kalian.
-
-### 5.3 Parameter Utama
-
-| Parameter | Nilai | Keterangan |
-|---|---|---|
-| Periode kontrol | [... ms] | |
-| Parameter filter | [α / Q, R] | |
-| `Kp`, `Ki`, `Kd` | [...] | Hasil tuning (lihat bagian 7) |
-| `PWM_MIN_RUN` | [...] | Hasil tes PWM (lihat bagian 6) |
-| Batas sudut aman | [± ...°] | |
-
----
-
-## 6. Kalibrasi dan Pengujian Komponen
-
-Kode kalibrasi dan pengujian dipisahkan dari program utama di folder [`test/`](test/) dan dijalankan lewat *environment* PlatformIO tersendiri.
-
-### 6.1 Kalibrasi Offset IMU (`test/test_imu_offset.cpp`)
-**Tujuan:** menentukan offset giroskop dan akselerometer agar pembacaan saat robot diam mendekati nol.
-
-**Prosedur:** robot diletakkan diam dan tegak, lalu program merata-ratakan 500 sampel.
-
-**Hasil:**
+**Konfigurasi MPU-6050**
 
 | Parameter | Nilai |
 |---|---|
-| `GYRO_X_OFFSET` | [...] |
-| `GYRO_Y_OFFSET` | [...] |
-| `GYRO_Z_OFFSET` | [...] |
-| `ACCEL_X_OFFSET` | [...] |
-| `ACCEL_Y_OFFSET` | [...] |
-| `ACCEL_Z_OFFSET` | [...] |
+| Akselerometer | ±2 g (16384 LSB/g) |
+| Giroskop | ±500 °/s (65,5 LSB/(°/s)) |
+| *Low-pass filter* internal (DLPF) | 42 Hz |
+| Frekuensi baca | 200 Hz |
 
-![Hasil kalibrasi IMU](assets/serial_kalibrasi_imu.png)
+**Deteksi sumbu otomatis.** IMU boleh dipasang dengan orientasi apa saja. Pada kalibrasi, robot ditegakkan (`up`) lalu dimiringkan ke depan ±30° (`fwd`), dan program (`math3d.h`) menghitung arah sumbu "atas", "depan", dan "kiri" robot dalam koordinat sensor. Sudut dari akselerometer dihitung dengan:
 
-**Analisis:** TODO, mis. apakah gyro mendekati 0 setelah offset dipakai.
-
-### 6.2 Tes PWM dan Arah Motor (`test/test_pwm_motor.cpp`)
-**Tujuan:** memastikan arah putar kedua motor benar dan mencari PWM minimum agar motor mulai berputar (*deadzone*).
-
-**Hasil:**
-
-| Motor | Arah maju sesuai? | PWM mulai berputar |
-|---|---|---|
-| Kiri | [Ya/Tidak] | [...] |
-| Kanan | [Ya/Tidak] | [...] |
-
-![Hasil tes PWM](assets/serial_tes_pwm.png)
-
-**Analisis:** TODO, mis. perbedaan karakteristik motor kiri dan kanan dan cara mengatasinya di program utama.
-
----
-
-## 7. Tuning PID
-
-### 7.1 Metode Tuning
-TODO: jelaskan metode, mis. mulai dari `Ki = Kd = 0`, naikkan `Kp` sampai robot mulai berosilasi, tambahkan `Kd` untuk meredam, lalu tambahkan `Ki` secukupnya.
-
-### 7.2 Catatan Percobaan
-
-| No | Kp | Ki | Kd | Perilaku robot | Grafik |
-|---|---|---|---|---|---|
-| 1 | [...] | [...] | [...] | [mis. langsung jatuh] | [`assets/pid_1.png`](assets/pid_1.png) |
-| 2 | [...] | [...] | [...] | [mis. berosilasi besar] | [`assets/pid_2.png`](assets/pid_2.png) |
-| 3 | [...] | [...] | [...] | [mis. mulai stabil] | [`assets/pid_3.png`](assets/pid_3.png) |
-| Akhir | [...] | [...] | [...] | [stabil] | [`assets/pid_akhir.png`](assets/pid_akhir.png) |
-
-### 7.3 Nilai Akhir
-`Kp = [...]`, `Ki = [...]`, `Kd = [...]`
-
-![Grafik Serial Plotter setelah tuning](assets/pid_akhir.png)
-
-**Analisis:** TODO, jelaskan mengapa nilai tersebut dipilih dan bagaimana pengaruh tiap parameter pada respons robot.
-
----
-
-## 8. Hasil dan Analisis
-
-### 8.1 Hasil Pengujian
-
-| No | Skenario | Hasil yang teramati |
-|---|---|---|
-| 1 | Robot dilepas dalam posisi tegak | [mis. seimbang selama ... detik] |
-| 2 | Robot didorong ringan | [mis. kembali tegak dalam ... detik] |
-| 3 | Robot miring melebihi batas aman | [mis. motor mati otomatis] |
-| 4 | [Skenario lain] | [...] |
-
-### 8.2 Analisis
-TODO: bahas hal berikut.
-- Seberapa stabil robot dan berapa lama bisa seimbang.
-- Pengaruh *noise* IMU dan filter yang dipakai terhadap respons.
-- Pengaruh *deadzone* motor dan perbedaan karakteristik motor kiri dan kanan.
-- Pengaruh kondisi baterai terhadap performa.
-- Kendala yang muncul beserta solusinya.
-
----
-
-## 9. Kesimpulan dan Saran
-
-### 9.1 Kesimpulan
-TODO: ringkas hal-hal yang berhasil dicapai terhadap tujuan di bagian 1.2.
-
-### 9.2 Saran Pengembangan
-TODO: mis. menambah encoder untuk kontrol posisi, memakai *cascade* PID, kontrol jarak jauh, atau mekanik yang lebih kaku.
-
----
-
-## 10. Cara Menjalankan
-
-### 10.1 Prasyarat
-- [Visual Studio Code](https://code.visualstudio.com/) dengan ekstensi **PlatformIO IDE**
-- Board ESP32-S3 yang terhubung lewat USB
-
-### 10.2 Konfigurasi `platformio.ini`
-
-```ini
-[env:robot]
-platform = espressif32@6.5.0
-board = esp32-s3-devkitc-1
-framework = arduino
-monitor_speed = 115200
-build_flags =
-    -DARDUINO_USB_MODE=1
-    -DARDUINO_USB_CDC_ON_BOOT=1
-
-[env:test_imu]
-platform = espressif32@6.5.0
-board = esp32-s3-devkitc-1
-framework = arduino
-monitor_speed = 115200
-build_flags =
-    -DARDUINO_USB_MODE=1
-    -DARDUINO_USB_CDC_ON_BOOT=1
-build_src_filter = -<*> +<../test/test_imu_offset.cpp>
-
-[env:test_pwm]
-platform = espressif32@6.5.0
-board = esp32-s3-devkitc-1
-framework = arduino
-monitor_speed = 115200
-build_flags =
-    -DARDUINO_USB_MODE=1
-    -DARDUINO_USB_CDC_ON_BOOT=1
-build_src_filter = -<*> +<../test/test_pwm_motor.cpp>
+```
+accAngle = atan2( -(acc · fwd), (acc · up) )
 ```
 
-> Jika memakai port **UART** (bukan port "USB") pada board, hapus kedua baris `build_flags`.
+dan laju sudut dari giroskop adalah `rate = (gyro − gyroBias) · left`.
 
-### 10.3 Langkah Menjalankan
+**Complementary filter.** Akselerometer akurat dalam jangka panjang tetapi berisik oleh getaran motor, sedangkan giroskop halus tetapi mengalami *drift*. Keduanya digabungkan:
+
+```
+α     = τ / (τ + dt)               (τ = 0,5 s, dt = 5 ms, sehingga α ≈ 0,99)
+angle = α × (angle + rate × dt) + (1 − α) × accAngle
+```
+
+Giroskop mendominasi untuk perubahan cepat, sedangkan akselerometer perlahan mengoreksi *drift*. Koreksi akselerometer hanya dipakai saat besar vektor percepatan antara 0,8 g dan 1,2 g, sehingga pembacaan saat robot tersentak (percepatan non-gravitasi) diabaikan. *Bias* giroskop didapat dari rata-rata 600 sampel saat robot diam (`gyro`).
+
+TODO: tambahkan alasan kalian memilih *complementary filter* dibanding Kalman (lebih ringan dan hanya satu parameter, τ).
+
+### 5.2 Sistem Kontrol
+
+**Algoritma PID** (dihitung tiap 5 ms):
+
+```
+error  = angle − sp
+I      = clamp( I + Ki × error × dt , −80, +80 )     // anti-windup
+u      = Kp × error + I + Kd × rate
+```
+
+Suku turunan memakai laju sudut `rate` langsung dari giroskop (turunan atas pengukuran), sehingga lebih halus dibanding menurunkan *error* secara numerik. Robot condong ke depan (`error > 0`) → roda maju, dan sebaliknya.
+
+**Pembentukan keluaran PWM** (`shape()`):
+- Jika `|u| < 0,5` keluaran 0.
+- Jika tidak, `PWM = |u| + deadband`, dengan *deadband* masing-masing motor (`dbL`, `dbR`) hasil kalibrasi untuk mengatasi *deadzone* motor TT.
+- PWM dibatasi `maxPwm` (default 220 dari 255) untuk melindungi motor yang tegangan nominalnya jauh di bawah tegangan baterai.
+- Frekuensi PWM 1 kHz (lebih besar torsinya pada kombinasi L298N dan motor TT).
+
+**Pengaman.** Jika `|angle − sp|` lebih dari 35°, robot dianggap jatuh dan motor dimatikan otomatis. Bila sensor I2C gagal 10 kali beruntun, proses dihentikan dan bus I2C di-*reset*.
+
+**Setpoint kesetimbangan (`sp`).** Titik seimbang robot tidak selalu tepat 0° karena pusat massa tidak simetris. Nilainya didapat dari perintah `zero` (robot ditahan di posisi terasa tanpa bobot) dan disimpan di memori.
+
+**Proses tuning.** Langkah yang dipakai:
+1. Atur `sp` sampai robot tidak terus menyetir ke satu arah.
+2. Naikkan `Kp` sampai robot mulai berosilasi.
+3. Naikkan `Kd` sampai osilasi tenang.
+4. Tambahkan `Ki` sedikit untuk mengurangi kemiringan yang menetap.
+
+Setelah setiap percobaan, program mencetak ringkasan (durasi, *error* rata-rata, RMS, frekuensi ayunan, tingkat saturasi PWM) beserta satu saran perubahan parameter (`apply`). Program juga punya fitur **AUTO-TUNE** yang mengubah satu parameter (`sp`, `Kp`, `Kd`, `Ki`) per percobaan dan hanya mempertahankannya bila skor membaik (`skor = durasi − 0,05 × RMS − |rata-rata keluaran|`), sampai robot bertahan 20 detik.
+
+**Parameter akhir:**
+
+| Parameter | Nilai awal (default) | Nilai akhir |
+|---|---|---|
+| `Kp` | 18 | 24 |
+| `Ki` | 0 | 0 |
+| `Kd` | 0,6 | 0,85 |
+| `sp` (setpoint sudut) | hasil `zero` | 13,3° |
+| `maxPwm` | 220 | 210 |
+| `dbL` / `dbR` (*deadband*) | 70 / 70 | 70 / 70 |
+
+Berdasarkan hasil tuning, angka atau value ini yang menurut kami cocok dengan bobot robot dan paling mulus transisi dari kick start motor hingga saat menyeimbangkan robotnya.
+
+### 5.3 Pencatatan Data
+
+| Data | Lokasi | Keterangan |
+|---|---|---|
+| Pengaturan dan kalibrasi | Memori `Preferences` | Tetap tersimpan saat daya mati |
+| `history.csv` | LittleFS | Satu baris per percobaan (parameter dan hasil) |
+| `lastrun.csv` | LittleFS | Sudut, laju sudut, dan keluaran 20 detik terakhir |
+| *Report* lengkap | Halaman web `/report` atau perintah serial `report` | Kalibrasi, riwayat, dan kejadian *reset* |
+
+---
+
+## 6. Hasil Pengujian dan Data Eksperimen
+
+### 6.1 Grafik Serial Plotter
+
+**a. Perbandingan sudut *raw* (akselerometer) vs *filtered* (complementary filter)**
+
+![Sudut raw vs filtered](assets/plot_raw_vs_filtered.png)
+
+TODO: jelaskan bahwa kurva *raw* berisik oleh getaran motor sedangkan kurva *filtered* lebih halus dan tidak mengalami *drift* seperti giroskop murni.
+
+**b. Respons osilasi sudut saat menjaga keseimbangan**
+
+![Respons sudut saat seimbang](assets/plot_respons_seimbang.png)
+
+TODO: jelaskan amplitudo osilasi di sekitar setpoint, frekuensi ayunan, dan respons terhadap dorongan.
+
+**c. Perbandingan sebelum dan sesudah tuning**
+
+| Kondisi | Kp | Ki | Kd | Grafik |
+|---|---|---|---|---|
+| Sebelum tuning | [...] | [...] | [...] | `assets/sebelum_tuning.png` |
+| Sesudah tuning | [...] | [...] | [...] | `assets/sesudah_tuning.png` |
+
+### 6.2 Tabel Pengujian Performa di Lintasan
+
+Panjang lintasan: [...] m. Jarak diukur dengan [meteran] dan waktu dengan [*stopwatch*], karena robot tidak memakai *encoder*.
+
+| Percobaan | Jarak Tempuh (m) | Waktu Tempuh (s) | Kecepatan (m/s) | Status |
+|---|---|---|---|---|
+| 1 | [...] | [...] | [...] | [Berhasil / Jatuh] |
+| 2 | [...] | [...] | [...] | [Berhasil / Jatuh] |
+| 3 | [...] | [...] | [...] | [Berhasil / Jatuh] |
+| ... | | | | |
+| n | [...] | [...] | [...] | [Berhasil / Jatuh] |
+
+Ringkasan: dari [n] percobaan, [...] berhasil ([...] %), jarak rata-rata [...] m, dan kecepatan rata-rata [...] m/s.
+
+TODO: jelaskan cara robot dibuat berjalan maju pada lintasan (misalnya `sp` digeser sedikit ke depan sehingga robot condong dan maju) dan nilai yang dipakai.
+
+---
+
+## 7. Analisis Kendala dan Evaluasi
+
+> Tabel berikut berisi contoh kendala yang umum pada robot jenis ini dan sesuai dengan fitur di kode. Ubah sesuai kendala yang benar-benar kalian alami, lengkap dengan data atau pengamatan.
+
+| No | Kendala | Penyebab | Solusi yang Diterapkan |
+|---|---|---|---|
+| 1 | Motor tidak bergerak pada PWM kecil | *Deadzone* motor TT pada L298N | Kalibrasi *deadband* tiap motor (`dbl`, `dbr`) dan menambahkannya pada keluaran PID |
+| 2 | Sudut berisik / robot bergetar | Getaran motor dan mekanik terbaca IMU | IMU dipasang kaku, DLPF 42 Hz, *complementary filter*, dan penurunan `Kd` saat bergetar cepat |
+| 3 | Robot terus menyetir ke satu arah | Titik berat tidak simetris sehingga `sp` tidak 0° | Kalibrasi `zero` dan penyetelan `sp` |
+| 4 | Robot cepat jatuh / tidak sempat dikoreksi | Pusat massa terlalu rendah dan kemiringan terlalu cepat | Baterai dipindah ke tingkat atas (pusat massa lebih tinggi sehingga jatuh lebih lambat) |
+| 5 | Performa turun atau robot *reset* saat baterai melemah | Tegangan baterai turun / *brownout* | Baterai diisi penuh sebelum uji, *brownout* dicatat di `events.txt`, dan `maxPwm` dibatasi |
+| 6 | Goyangan kecil walau sudah dituning | *Backlash* pada gearbox TT | Diterima sebagai batas perangkat keras |
+| 7 | Robot perlahan bergeser | Tidak ada *encoder* (tidak ada kontrol posisi/kecepatan) | Diterima; solusi lanjutan: menambah *encoder* dan kontrol kecepatan |
+| 8 | [Kendala lain] | [...] | [...] |
+
+### Evaluasi
+TODO: bahas apa yang berjalan baik, apa yang belum sesuai target (bandingkan dengan bagian 2.3), dan rencana perbaikan.
+
+---
+
+## 8. Kesimpulan dan Video Demonstrasi
+
+### 8.1 Kesimpulan
+TODO: ringkas pencapaian terhadap target performa. Contoh poin yang bisa diisi data kalian:
+- *Complementary filter* ([τ = 0,5 s]) berhasil meredam *noise* sudut akselerometer tanpa *drift* giroskop.
+- Kontrol PID dengan parameter akhir `Kp = [...]`, `Ki = [...]`, `Kd = [...]` membuat robot seimbang selama [...] detik.
+- Robot menempuh lintasan [...] m dalam [...] detik dengan tingkat keberhasilan [...] %.
+- Keterbatasan: [tanpa *encoder*, *backlash*, dst.].
+
+### 8.2 Video Demonstrasi
+[Tonton video demo robot berjalan saat uji coba](https://[tautan-video])
+
+---
+
+## Lampiran A. Cara Menjalankan
+
+**Prasyarat:** VSCode dengan PlatformIO, board ESP32-S3 (kabel USB ke port **UART**).
+
+`platformio.ini`:
+```ini
+[env:esp32s3]
+platform = espressif32
+board = esp32-s3-devkitc-1
+framework = arduino
+monitor_speed = 115200
+monitor_filters = send_on_enter
+monitor_echo = yes
+board_build.filesystem = littlefs
+; Untuk port "USB", aktifkan:
+; build_flags = -DARDUINO_USB_MODE=1 -DARDUINO_USB_CDC_ON_BOOT=1
+```
 
 ```bash
-# 1. Clone repository
-git clone https://github.com/[username]/FP-Embed-SelfBalancingRobot-Kelompok[Nomor].git
-cd FP-Embed-SelfBalancingRobot-Kelompok[Nomor]
-
-# 2. Kalibrasi IMU (robot diam dan tegak), lalu salin offset ke src/main.cpp
-pio run -e test_imu -t upload
+pio run -t upload
 pio device monitor
-
-# 3. Tes PWM dan arah motor (roda diangkat dari lantai)
-pio run -e test_pwm -t upload
-pio device monitor
-
-# 4. Upload program utama
-pio run -e robot -t upload
 ```
 
-Untuk melihat grafik, gunakan ekstensi **Serial Plotter** (VSCode) dengan *baud rate* 115200. Data dikirim dalam format `>nama:nilai,nama2:nilai2`.
+**Kontrol lewat WiFi:** sambungkan ke WiFi `BalanceBot` (password `balance123`), lalu buka http://192.168.4.1. Perintah yang sama dapat diketik di Serial Monitor, dan `stop` selalu berfungsi. Untuk memakai *hotspot* HP (2,4 GHz), isi `HOTSPOT_SSID` dan `HOTSPOT_PASS` di `src/main.cpp`, lalu ketik `ip` di Serial Monitor untuk mengetahui alamatnya.
 
----
+## Lampiran B. Prosedur Kalibrasi
 
-## 11. Struktur Repository
+Kalibrasi tersimpan di memori dan tidak hilang saat daya mati.
+
+| # | Langkah | Perintah | Berhasil jika |
+|---|---|---|---|
+| 1 | Letakkan robot diam, jangan disentuh | `gyro` | `OK gyro bias`, *noise* < 1,0 |
+| 2 | Tahan robot tegak | `up` | Tertangkap |
+| 3 | Miringkan ±30° ke sisi yang disebut "depan", tahan | `fwd` | `OK axes found` |
+| 4 | Roda di udara, tiap roda harus berputar maju | `ml`, `mr` (`invl`, `invr` bila terbalik) | Kedua roda maju |
+| 5 | Tahan robot di posisi terasa tanpa bobot | `zero` | `OK balance point` |
+| 6 | Roda di lantai, robot ditahan ringan; kirim `moved` saat roda mulai berputar | `dbl`, `dbr` | *Deadband* tersimpan |
+| 7 | Roda di udara, miringkan robot | `lift` | Roda mengikuti kemiringan |
+| 8 | Di lantai, tegakkan robot lalu lepas pelan | `run` | Robot seimbang |
+
+Perintah manual: `kp 22`, `kd 0.8`, `ki 40`, `sp -1.5`, `max 200`, `dbl 55`, `dbr 50`, `show`, `reset`, `best`, `apply`, `auto`.
+
+## Lampiran C. Struktur Repository
 
 ```
 FP-Embed-SelfBalancingRobot-Kelompok[Nomor]/
 ├── src/
-│   └── main.cpp              # Program utama robot
-├── test/
-│   ├── test_imu_offset.cpp   # Kalibrasi offset IMU
-│   └── test_pwm_motor.cpp    # Tes PWM dan arah motor
-├── assets/                   # Skematik, blok diagram, foto robot, grafik Serial Plotter
-├── platformio.ini            # Konfigurasi PlatformIO
-└── README.md                 # Laporan proyek
+│   ├── main.cpp          # Program utama (kontrol, filter, web, kalibrasi)
+│   ├── math3d.h          # Perhitungan orientasi / sumbu IMU
+│   ├── tuner.h           # Auto-tuner
+│   └── web_page.h        # Halaman web kontrol
+├── test/                 # Kode kalibrasi dan pengujian terpisah (offset IMU, tes PWM motor)
+├── assets/               # Skematik, blok diagram, foto robot, grafik Serial Plotter
+├── platformio.ini
+└── README.md
 ```
 
----
+## Lampiran D. Referensi
 
-## 12. Dokumentasi dan Referensi
-
-### 12.1 Dokumentasi Kegiatan
-![Dokumentasi kegiatan](assets/dokumentasi.jpg)
-
-**Video demo:** [tautan video, jika ada]
-
-### 12.2 Referensi
-1. Espressif Systems, *ESP32-S3 Technical Reference Manual*, https://docs.espressif.com/
-2. PlatformIO Documentation, https://docs.platformio.org/
-3. InvenSense, *MPU-6500 Product Specification*.
-4. K. Ogata, *Modern Control Engineering*, Pearson.
-5. [Referensi tambahan, mis. artikel atau tutorial *self-balancing robot* yang dipakai]
+1. InvenSense, *MPU-6000 and MPU-6050 Product Specification and Register Map*.
+2. Espressif Systems, *ESP32-S3 Technical Reference Manual* dan dokumentasi Arduino-ESP32, https://docs.espressif.com/
+3. K. Ogata, *Modern Control Engineering*, Pearson.
+4. PlatformIO Documentation, https://docs.platformio.org/
+5. [Referensi *self-balancing robot* / *complementary filter* yang dipakai]
