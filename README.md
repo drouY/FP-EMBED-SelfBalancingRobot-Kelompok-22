@@ -88,8 +88,6 @@ Sensor MPU-6050 mendapat suplai 3,3 V dari ESP32-S3 dan mengirimkan data gerak m
 
 ### 4.4 Power Management (Daya Logika dan Daya Motor)
 
-TODO: sesuaikan dengan rangkaian kalian.
-
 | Jalur | Sumber | Tegangan | Beban |
 |---|---|---|---|
 | Daya motor | Baterai 3S → saklar KCD1 → terminal +12V L298N | ± 11,1 V (9–12,6 V) | Motor TT melalui L298N |
@@ -98,8 +96,6 @@ TODO: sesuaikan dengan rangkaian kalian.
 | Logika L298N | Regulator 5 V bawaan L298N (*jumper* tetap terpasang) | 5 V | Rangkaian logika driver |
 
 ![Skema power management](assets/power_management.png)
-
-Catatan keselamatan: baterai 3S 18650 wajib memakai BMS (dan sebaiknya *fuse*), saklar KCD1 dalam posisi OFF saat kabel USB terpasang, dan IMU dipasang kaku pada sasis (baut atau selotip tipis, bukan busa lunak).
 
 ### 4.5 Desain Mekanik
 
@@ -141,7 +137,7 @@ angle = α × (angle + rate × dt) + (1 − α) × accAngle
 
 Giroskop mendominasi untuk perubahan cepat, sedangkan akselerometer perlahan mengoreksi *drift*. Koreksi akselerometer hanya dipakai saat besar vektor percepatan antara 0,8 g dan 1,2 g, sehingga pembacaan saat robot tersentak (percepatan non-gravitasi) diabaikan. *Bias* giroskop didapat dari rata-rata 600 sampel saat robot diam (`gyro`).
 
-TODO: tambahkan alasan kalian memilih *complementary filter* dibanding Kalman (lebih ringan dan hanya satu parameter, τ).
+Kami memilih complementary filter dibanding Kalman karena filter ini jauh lebih ringan secara komputasi, sehingga cocok dijalankan pada mikrokontroler dengan sumber daya terbatas dan loop yang cepat. Filter ini juga hanya memiliki satu parameter, yaitu konstanta waktu τ, sehingga proses tuning-nya sederhana tanpa perlu menyetel matriks kovarians atau memodelkan noise secara akurat seperti pada Kalman. Dengan menggabungkan giroskop yang responsif namun drift dan akselerometer yang stabil dalam jangka panjang namun berisik, filter ini sudah memberikan estimasi sudut yang memadai untuk kebutuhan kami.
 
 ### 5.2 Sistem Kontrol
 
