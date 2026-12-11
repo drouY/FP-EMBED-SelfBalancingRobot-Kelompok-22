@@ -59,25 +59,11 @@ Robot beroda dua berperilaku seperti **pendulum terbalik** (*inverted pendulum*)
 
 ### 4.1 Blok Diagram Sistem
 
-```mermaid
-flowchart LR
-    BAT["Baterai 3S 18650 + BMS"] --> SW["Saklar KCD1"]
-    SW --> DRV["Driver L298N (daya motor)"]
-    SW --> REG["LM2596 (5 V)"]
-    REG --> ESP["ESP32-S3"]
-    ESP -- "3V3" --> IMU["MPU-6050"]
-    IMU -- "I2C (SDA, SCL)" --> ESP
-    ESP -- "PWM + arah" --> DRV
-    DRV --> ML["Motor kiri"]
-    DRV --> MR["Motor kanan"]
-    ML -. "badan miring" .-> IMU
-    MR -. "badan miring" .-> IMU
-    PHONE["HP / Laptop (WiFi)"] -- "perintah dan data" --> ESP
-```
-
 ![Blok diagram sistem](assets/blok_diagram.png)
 
-TODO: jelaskan alurnya. IMU mengukur kemiringan, ESP32-S3 menghitung sudut (filter) lalu keluaran PID, kemudian driver menggerakkan motor sehingga sudut badan berubah dan terbaca lagi oleh IMU (*feedback*). HP/laptop dipakai untuk kalibrasi, *tuning*, dan melihat log lewat WiFi.
+Robot mendapat daya dari baterai 3S 18650 (11,1–12,6 V) yang dinyalakan dan dimatikan melalui switch KCD1. Dari switch, daya dibagi menjadi dua jalur, yaitu langsung ke driver L298N untuk menggerakkan motor, dan ke LM2596 untuk diturunkan menjadi 5 V sebagai catu ESP32-S3.
+
+Sensor MPU-6050 mendapat suplai 3,3 V dari ESP32-S3 dan mengirimkan data gerak melalui komunikasi I2C. ESP32-S3 mengolah data tersebut menjadi sudut kemiringan, menghitung koreksi dengan PID, lalu mengirim sinyal kontrol ke L298N. Driver kemudian menggerakkan motor TT kiri dan kanan agar robot tetap seimbang. Perubahan kemiringan dibaca kembali oleh sensor, sehingga proses ini berulang terus.
 
 ### 4.2 Skematik Rangkaian
 
@@ -87,14 +73,18 @@ TODO: jelaskan alurnya. IMU mengukur kemiringan, ESP32-S3 menghitung sudut (filt
 
 | Komponen | Pin ESP32-S3 | Keterangan |
 |---|---|---|
-| MPU-6050 SDA | GPIO 9 | I2C (400 kHz) |
-| MPU-6050 SCL | GPIO 8 | I2C |
+| MPU-6050 SDA | GPIO 8 | I2C (400 kHz) |
+| MPU-6050 SCL | GPIO 9 | I2C |
 | MPU-6050 VCC / GND | 3V3 / GND | Alamat I2C `0x68` |
-| L298N ENA | GPIO 4 | PWM motor kiri |
+| L298N ENA | GPIO 4 | PWM motor kiri (jumper ENA dilepas) |
 | L298N IN1 / IN2 | GPIO 5 / GPIO 6 | Arah motor kiri |
-| L298N ENB | GPIO 7 | PWM motor kanan |
+| L298N ENB | GPIO 7 | PWM motor kanan (jumper ENB dilepas) |
 | L298N IN3 / IN4 | GPIO 15 / GPIO 16 | Arah motor kanan |
-| GND | GND | Seluruh GND (baterai, L298N, LM2596, ESP32) disatukan |
+| GND enclosure baterai | - | Langsung ke LM2596 IN− |
+| LM2596 IN+ | - | Ditarik ke terminal +12V L298N (setelah switch) |
+| LM2596 IN− | - | Ditarik ke terminal GND L298N |
+| LM2596 OUT+ | 5V | Catu daya ESP32-S3 |
+| LM2596 OUT− | GND | GND ESP32-S3 |
 
 ### 4.4 Power Management (Daya Logika dan Daya Motor)
 
@@ -102,10 +92,10 @@ TODO: sesuaikan dengan rangkaian kalian.
 
 | Jalur | Sumber | Tegangan | Beban |
 |---|---|---|---|
-| Daya motor | Baterai 3S → BMS → saklar KCD1 → terminal +12V L298N | ± 11,1 V (9-12,6 V) | Motor TT melalui L298N |
-| Daya logika ESP32-S3 | Saklar → LM2596 | 5,00 V (diset dengan multimeter *sebelum* dihubungkan) | ESP32-S3 |
+| Daya motor | Baterai 3S → saklar KCD1 → terminal +12V L298N | ± 11,1 V (9–12,6 V) | Motor TT melalui L298N |
+| Daya logika ESP32-S3 | Terminal +12V L298N → LM2596 → pin 5V ESP32-S3 | 5,00 V (diset dengan multimeter *sebelum* dihubungkan) | ESP32-S3 |
 | Daya sensor | Regulator 3V3 ESP32-S3 | 3,3 V | MPU-6050 |
-| Logika L298N | *Jumper* regulator 5 V L298N dibiarkan terpasang | 5 V | Rangkaian logika driver |
+| Logika L298N | Regulator 5 V bawaan L298N (*jumper* tetap terpasang) | 5 V | Rangkaian logika driver |
 
 ![Skema power management](assets/power_management.png)
 
