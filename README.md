@@ -237,7 +237,7 @@ Secara keseluruhan, robot berhasil menyeimbangkan diri dan sempat dapat berjalan
 Kesimpulan yang dapat kami ambil dari apa yang telah kami rangkai, robot yang dirancang sudah menjawab tujuan proyek, karena robot mampu menyeimbangkan diri dan sempat dapat berjalan dengan memanfaatkan ESP32-S3, sensor MPU-6050, complementary filter, dan kontrol PID. Walaupun memang kestabilan dan kemampuan berjalannya belum optimal dan belum seluruhnya sesuai target. Proses pembuatan banyak terhambat oleh komponen yang rusak atau korsleting serta kesalahan pemasangan akibat rangkaian tidak diuji lebih dulu sebelum dipasang ke robot, sehingga troubleshooting dan penggantian komponen berulang kali menyita waktu penyetelan. Dengan pengujian rangkaian per bagian dan penyetelan ulang parameter kendali, robot diharapkan dapat bekerja lebih stabil kedepannya.
 
 ### 8.2 Video Demonstrasi
-[Klik untuk melihat demonstraasi robot](https://drive.google.com/file/d/1rcnjQZ57ve4WYzL5ugcE16TPIUAmjxVH/view?usp=drive_link)
+[Klik untuk melihat demonstraasi robot](https://drive.google.com/drive/folders/19WEHBGs8fxV4D9HZ8wm3aF_hw3UjdsVz?usp=sharing)
 
 ---
 
